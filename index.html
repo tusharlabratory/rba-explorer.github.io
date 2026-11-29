@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RBA Explorer v2.0</title>
+<meta name="description" content="Rule-based lung, liver and kidney labels for radiology reports, with the exact sentence and words behind each label and an editable dictionary. Runs entirely in your browser.">
+<meta property="og:title" content="RBA Explorer v2.0">
+<meta property="og:description" content="Rule-based lung, liver and kidney labels for radiology reports, grounded in the report text. Tushar Lab, Department of Radiology and Imaging Sciences, University of Arizona.">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/svg+xml" href="brand/tusharlab-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* University of Arizona brand colours, as on the Tushar Lab sites */
+:root{
+  --az-red:#ab0520; --az-blue:#0c234b; --azurite:#1e5288; --arroyo:#106ab1; --cloud:#e5eff7; --caliche:#f2efea;
+  --ink:#1e293b; --head:#0f172a; --muted:#526070; --faint:#8794a3; --line:#e2e8f0; --line2:#cbd5e1;
+  --bg:#f6f7f9; --panel:#ffffff; --panel2:#f8fafc;
+  --lung:#106ab1; --lung-bg:#e3f0fa; --liver:#b45309; --liver-bg:#fdf0dc; --kidney:#6d3fa8; --kidney-bg:#f0e8fa;
+  --abn:#ab0520; --abn-bg:#fbe8eb; --nor:#1f7a44; --nor-bg:#e5f4eb; --unk:#5b6675; --unk-bg:#edf0f3;
+  --lit:#fff3b0; --lit-line:#e0b400;
+  --radius:12px; --shadow:0 1px 2px rgba(12,35,75,.06),0 8px 24px rgba(12,35,75,.06);
+  --font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font-head:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;font-size:15.5px;-webkit-font-smoothing:antialiased}
+a{color:var(--arroyo);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--font-head);color:var(--head);line-height:1.2;margin:0}
+button,select,textarea,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid rgba(16,106,177,.35);outline-offset:2px}
+
+/* header */
+.site-header{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line)}
+.site-header .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--head);font-family:var(--font-head);font-weight:700;font-size:1.2rem;white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand img{height:30px;width:auto;display:block}
+.brand .sep{width:1px;height:26px;background:var(--line)}
+.nav{display:flex;gap:2px;margin-left:auto}
+.nav button,.nav a{background:none;border:0;color:#475569;padding:7px 11px;border-radius:7px;font-weight:500;font-size:.92rem;cursor:pointer}
+.nav button:hover,.nav a:hover{background:rgba(171,5,32,.06);color:var(--az-red);text-decoration:none}
+.nav button[aria-current="page"]{color:var(--az-red);font-weight:600;box-shadow:inset 0 -2px 0 var(--az-red);border-radius:7px 7px 0 0}
+@media (max-width:640px){.brand .name{display:none}.nav button,.nav a{padding:7px 7px;font-size:.86rem}}
+
+/* hero */
+.hero{text-align:center;padding:44px 0 26px}
+.eyebrow{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--az-red);margin-bottom:10px}
+.hero h1{font-size:clamp(2rem,4.4vw,3rem);letter-spacing:-.015em;color:var(--az-blue)}
+.hero h1 .ver{font-size:.5em;color:var(--az-red);vertical-align:super;letter-spacing:0}
+.lead{max-width:720px;margin:12px auto 0;color:var(--muted);font-size:1.06rem}
+.affline{margin-top:10px;color:var(--faint);font-size:.9rem}
+.notice{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:18px auto 0;max-width:760px;background:var(--caliche);border-left:4px solid var(--az-red);border-radius:8px;padding:9px 14px;font-size:.9rem;color:#4b3b2a;text-align:left}
+.notice .lock{color:var(--nor);font-weight:600;white-space:nowrap}
+
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card + .card{margin-top:18px}
+.card-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.card-title h2{font-size:1.15rem}
+.hint{color:var(--faint);font-size:.86rem}
+
+/* samples */
+.samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.sample{text-align:left;border:1px solid var(--line2);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
+.sample b{display:block;font-weight:600;font-size:.93rem;color:var(--head)}
+.sample span{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
+.sample:hover{transform:translateY(-2px);border-color:var(--az-blue);box-shadow:var(--shadow)}
+.sample[aria-pressed="true"]{background:var(--az-blue);border-color:var(--az-blue)}
+.sample[aria-pressed="true"] b,.sample[aria-pressed="true"] span{color:#fff}
+
+/* metric tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{border:1px solid var(--line);border-top:3px solid var(--line2);border-radius:10px;padding:12px 14px;background:#fff}
+.tile.t-lung{border-top-color:var(--lung)} .tile.t-liver{border-top-color:var(--liver)} .tile.t-kidney{border-top-color:var(--kidney)} .tile.t-deny{border-top-color:var(--az-red)}
+.tile .k{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;display:flex;align-items:center;gap:7px}
+.tile .v{font-family:var(--font-head);font-size:1.5rem;font-weight:700;color:var(--head);margin-top:2px;text-transform:capitalize}
+.tile .v.abnormal{color:var(--abn)} .tile .v.normal{color:var(--nor)} .tile .v.unknown{color:var(--unk)}
+.tile .s{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+
+/* studio panels */
+.studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:960px){.studio{grid-template-columns:1fr}}
+.pane{border:1px solid var(--line);border-radius:13px;background:var(--panel2);display:flex;flex-direction:column;min-height:520px;min-width:0}
+.pane-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff;border-radius:13px 13px 0 0;flex-wrap:wrap}
+.pane-head .num{font-family:var(--font-head);font-weight:700;color:var(--az-red);font-size:.95rem}
+.pane-head h3{font-size:1.02rem}
+.pane-head .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:5px 11px;font-size:.84rem;cursor:pointer;color:#475569;display:flex;align-items:center;gap:6px}
+.seg button[aria-pressed="true"]{background:var(--az-blue);color:#fff}
+.seg button:disabled{opacity:.45;cursor:default}
+.iconbtn{border:1px solid var(--line2);background:#fff;border-radius:999px;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;color:#475569}
+.iconbtn:hover{border-color:var(--az-blue);color:var(--az-blue)}
+.pane-body{padding:14px;flex:1;display:flex;flex-direction:column;min-height:0}
+textarea#report{flex:1;min-height:440px;width:100%;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:14px;font:13.5px/1.65 var(--mono);background:#fff;color:var(--ink)}
+#sourcewrap{position:sticky;top:78px}
+.source{white-space:pre-wrap;font:13.5px/1.85 var(--mono);background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;max-height:calc(100vh - 150px);overflow-wrap:anywhere}
+.wrapnote{background:var(--cloud);border-left:4px solid var(--azurite);border-radius:8px;padding:8px 12px;font-size:.86rem;margin-bottom:10px;color:#1e3a5f}
+.custom{background:#fff4d6;border-left:4px solid #c08a00;border-radius:8px;padding:8px 12px;font-size:.86rem;margin-bottom:10px;color:#6b4c00}
+/* source highlights */
+.notread{color:#a3acb8}
+.added{color:var(--azurite);font-style:italic;background:var(--cloud);border-radius:3px}
+.t-lung-m{background:var(--lung-bg);color:var(--lung);font-weight:700;border-radius:3px}
+.t-liver-m{background:var(--liver-bg);color:var(--liver);font-weight:700;border-radius:3px}
+.t-kidney-m{background:var(--kidney-bg);color:var(--kidney);font-weight:700;border-radius:3px}
+.deny-m{color:var(--abn);font-weight:700;text-decoration:underline wavy;text-decoration-thickness:1px;text-underline-offset:3px}
+.norm-m{color:var(--nor);font-weight:700;background:var(--nor-bg);border-radius:3px}
+.org-m{box-shadow:inset 0 -2px 0 var(--faint)}
+.lit{background:var(--lit) !important;border-radius:0;transition:background .15s}
+/* structured output */
+.placeholder{margin:auto;text-align:center;color:var(--faint);max-width:340px;padding:40px 0}
+.placeholder svg{display:block;margin:0 auto 10px;color:var(--line2)}
+.organ{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.organ-head{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.organ-head h4{margin:0;font-size:1rem;font-weight:700;color:var(--head)}
+.chip{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 9px;text-transform:lowercase}
+.c-abnormal{background:var(--abn-bg);color:var(--abn)} .c-normal{background:var(--nor-bg);color:var(--nor)} .c-unknown{background:var(--unk-bg);color:var(--unk)}
+.organ-why{padding:8px 12px 2px;font-size:.88rem;color:var(--muted)}
+.items{padding:6px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.item{border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:8px;padding:7px 10px;cursor:default;background:#fff;transition:background .15s,border-color .15s;text-align:left;width:100%}
+.item:hover,.item:focus{background:#fbfcfe;border-color:var(--line2)}
+.item.k-counted.o-lung{border-left-color:var(--lung)} .item.k-counted.o-liver{border-left-color:var(--liver)} .item.k-counted.o-kidney{border-left-color:var(--kidney)}
+.item.k-normal{border-left-color:var(--nor)} .item.k-denied{border-left-color:var(--abn);opacity:.9} .item.k-notcounted,.item.k-noorgan{border-left-style:dashed}
+.item .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.82rem}
+.item .term{font-weight:700;color:var(--head);font-size:.9rem}
+.tag{font-size:.72rem;font-weight:600;border-radius:5px;padding:1px 6px;background:var(--unk-bg);color:var(--unk)}
+.tag.counted{background:var(--abn-bg);color:var(--abn)} .tag.normal{background:var(--nor-bg);color:var(--nor)} .tag.denied{background:#fff;border:1px solid #f0c2ca;color:var(--abn)}
+.item .q{font:12.5px/1.5 var(--mono);color:#334155;margin-top:4px;overflow-wrap:anywhere}
+.organ details{padding:0 10px 10px} .organ summary{cursor:pointer;color:var(--muted);font-size:.84rem;padding:2px 2px 6px}
+pre.json{flex:1;margin:0;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;font:12px/1.5 var(--mono);overflow:auto;max-height:640px}
+/* control bar */
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.bar label{font-size:.82rem;color:var(--muted);font-weight:600}
+select{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:#fff}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--az-blue);color:var(--az-blue)}
+.btn-primary{background:var(--az-red);border-color:var(--az-red);color:#fff;font-weight:600;padding:9px 22px;display:inline-flex;align-items:center;gap:8px;transition:transform .15s,background .15s}
+.btn-primary:hover{background:#8f041b;color:#fff;transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.55;cursor:default;transform:none}
+.spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;display:none}
+.busy .spin{display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-left:auto}
+.legend span.k{padding:0 4px;font-family:var(--mono);font-size:.78rem}
+.status{font-size:.86rem;color:var(--muted);margin-top:10px;min-height:20px}
+.status.err{color:var(--abn)}
+/* how it works */
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.how{grid-template-columns:1fr}}
+.how div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+.how b{display:block;color:var(--head);margin-bottom:4px}
+.how p{margin:0;font-size:.9rem;color:var(--muted)}
+code{font:12.5px var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+/* dictionary */
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:900px){.dgrid{grid-template-columns:1fr}}
+.dfield{margin-bottom:14px}
+.dfield .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dfield label{font-weight:600;color:var(--head);font-size:.92rem}
+.dfield .help{font-size:.82rem;color:var(--muted);margin:2px 0 6px}
+.dfield textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font:13px/1.55 var(--mono);background:#fff}
+.dfield.big textarea{min-height:360px}
+.count{font-size:.78rem;color:var(--faint);white-space:nowrap}
+.pill{font-size:.76rem;border-radius:999px;padding:3px 10px;font-weight:700}
+.pill.pub{background:var(--nor-bg);color:var(--nor)} .pill.ed{background:#fff4d6;color:#6b4c00}
+.dmsg{font-size:.88rem;min-height:20px;color:var(--muted)} .dmsg.err{color:var(--abn)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 12px}
+.wchip{font:12px var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.small{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+/* footer (as the Tushar Lab sites) */
+.site-footer{background:#fff;color:#475569;margin-top:48px;font-size:.9rem;border-top:1px solid var(--line)}
+.affil{display:flex;align-items:center;justify-content:center;gap:44px;flex-wrap:wrap;padding:26px 0;border-bottom:1px solid var(--line)}
+.affil img.lab{height:52px} .affil img.dept{height:40px}
+.affil .div{width:1px;height:46px;background:var(--line2)}
+@media (max-width:600px){.affil{gap:16px;flex-direction:column}.affil .div{width:46px;height:1px}}
+.cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:24px;padding-top:24px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.cols b{color:var(--head)} .cols a{color:#334155} .cols a:hover{color:var(--az-red)}
+.ack{border-top:1px solid var(--line);margin-top:22px;padding-top:14px;font-size:.82rem;color:#64748b}
+.copy{border-top:1px solid var(--line);margin-top:22px;padding:14px 0 22px;font-size:.8rem;color:#64748b;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="#" aria-label="RBA Explorer home"><img src="brand/tusharlab-mark.svg" alt="Tushar Lab"><span class="sep"></span><span class="name">RBA Explorer <span style="color:var(--az-red);font-size:.8em">v2.0</span></span></a>
+  <nav class="nav" aria-label="Sections">
+    <button id="nav-explorer" aria-current="page">Explorer</button>
+    <button id="nav-dict">Dictionary</button>
+    <a href="#how">How it works</a>
+    <a href="https://github.com/tusharlabratory/rba-body-ct-v2">Code</a>
+  </nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <span class="eyebrow">Rule-based labels</span>
+  <h1>RBA Explorer <span class="ver">v2.0</span></h1>
+  <p class="lead">Paste a radiology report and see the lung, liver and kidney labels from the rule-based algorithm, with the exact sentence and words behind every label.</p>
+  <p class="affline">Tushar Lab · Department of Radiology and Imaging Sciences · University of Arizona</p>
+  <div class="notice"><span><strong>Research demonstration, not for clinical use.</strong></span><span class="lock">&#128274; Runs in your browser. Report text is never uploaded.</span></div>
+</div></section>
+
+<main class="wrap">
+  <!-- ================= Explorer ================= -->
+  <div id="view-explorer">
+    <section class="card" aria-label="Sample reports">
+      <div class="card-title"><h2>Sample reports</h2><span class="hint">Made-up reports. Pick one, or paste your own below.</span></div>
+      <div class="samples" id="samples"></div>
+    </section>
+
+    <section class="card" aria-label="Explorer">
+      <div class="tiles" id="tiles"></div>
+      <div class="studio">
+        <div class="pane">
+          <div class="pane-head"><span class="num">01</span><h3>Source report</h3>
+            <div class="right">
+              <div class="seg" role="group" aria-label="Source view">
+                <button id="mode-edit" aria-pressed="true">Edit</button><button id="mode-view" aria-pressed="false" disabled>Highlights</button>
+              </div>
+              <button class="iconbtn" id="clear" title="Clear the text" aria-label="Clear the text">&#10005;</button>
+            </div>
+          </div>
+          <div class="pane-body">
+            <textarea id="report" spellcheck="false" aria-label="Report text" placeholder="Paste a radiology report. FINDINGS and IMPRESSION sections are read; a report with only one of them, or none, is read as described under How it works."></textarea>
+            <div id="sourcewrap" hidden><div class="custom" id="custom" hidden></div><div class="wrapnote" id="wrapnote" hidden></div><div class="source" id="source"></div></div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span class="num">02</span><h3>Structured labels</h3>
+            <div class="right"><div class="seg" role="group" aria-label="Output view">
+              <button id="out-labels" aria-pressed="true">Labels</button><button id="out-json" aria-pressed="false" disabled>JSON</button>
+            </div><button class="iconbtn" id="dl" title="Download the result as JSON" aria-label="Download the result as JSON" disabled>&#8595;</button></div>
+          </div>
+          <div class="pane-body" id="outbody">
+            <div class="placeholder" id="placeholder"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+              Process a report to see its labels. Point at a finding to light up its sentence in the report.</div>
+            <div id="labels" hidden></div>
+            <pre class="json" id="json" hidden></pre>
+          </div>
+        </div>
+      </div>
+      <div class="bar">
+        <label for="scope">Text read</label>
+        <select id="scope">
+          <option value="findings_and_impression">Findings and impression</option>
+          <option value="findings_only">Findings only</option>
+          <option value="impression_only">Impression only</option>
+        </select>
+        <button class="btn-primary busy" id="run" disabled><span class="spin" aria-hidden="true"></span><span id="runlabel">Loading…</span></button>
+        <div class="legend" aria-label="Legend">
+          <span><span class="k t-lung-m">lung</span> <span class="k t-liver-m">liver</span> <span class="k t-kidney-m">kidney</span> counted word</span>
+          <span><span class="k org-m">organ</span> organ word</span>
+          <span><span class="k norm-m">normal</span> normal word</span>
+          <span><span class="k deny-m">no</span> deny word</span>
+        </div>
+      </div>
+      <div class="status" id="status">Loading Python in your browser. The first visit downloads about 15 MB.</div>
+    </section>
+  </div>
+
+  <!-- ================= Dictionary ================= -->
+  <div id="view-dict" hidden>
+    <section class="card" aria-label="Dictionary">
+      <div class="card-title"><h2>Dictionary</h2><span id="dstate"></span></div>
+      <p class="hint" style="margin:0 0 12px">See and edit the word lists the rules use. One entry per line. Entries are matched in lower case at the start of a word, so <code>pneumoni</code> also matches pneumonia and pneumonitis. Write <code>\s+</code> for a space, as in <code>ground\s+glass</code>. Edits apply only in this browser and are saved there until you reset them.</p>
+      <div class="btnrow"><div class="seg" role="group" aria-label="Organ" id="dorgans"></div></div>
+      <div class="dgrid">
+        <div id="dcol1"></div>
+        <div id="dcol2"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn-primary" id="dapply" disabled>Apply and run</button>
+        <button class="btn" id="dreset">Reset this organ</button>
+        <button class="btn" id="dresetall">Reset all</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="dsave">Download dictionary</button>
+        <button class="btn" id="dloadbtn">Load dictionary</button>
+        <input type="file" id="dload" accept="application/json,.json" hidden>
+      </div>
+      <div class="dmsg" id="dmsg"></div>
+    </section>
+    <section class="card" aria-label="Built-in rules">
+      <div class="card-title"><h2>Built-in rules</h2><span class="hint">Written in the rule code; shown here, not editable.</span></div>
+      <div id="dbuiltin"></div>
+    </section>
+  </div>
+
+  <!-- ================= How it works ================= -->
+  <section class="card" id="how" aria-label="How it works" style="margin-top:18px">
+    <div class="card-title"><h2>How it works</h2></div>
+    <div class="how">
+      <div><b>1. Sections</b><p>The report is split into FINDINGS and IMPRESSION (headers in any capitalisation). If one is missing, the text that is there is still read: an impression alone is read as the impression, findings alone or text with no headers as the findings. Text before the first header is not read.</p></div>
+      <div><b>2. Disease words</b><p>Each sentence is checked for disease words. A common word such as <code>nodule</code> counts for an organ only when an organ word such as <code>lung</code> is in the same sentence; organ-specific words such as <code>pneumothorax</code> need no organ word. A deny word such as <code>no</code> in the sentence cancels it.</p></div>
+      <div><b>3. Labels</b><p><b style="display:inline;color:var(--abn)">Abnormal</b> when a disease word counts. Otherwise <b style="display:inline;color:var(--nor)">normal</b> when a short sentence names the organ with a normal word such as <code>unremarkable</code>. Otherwise <b style="display:inline;color:var(--unk)">unknown</b>: the report says nothing the rules recognise about that organ.</p></div>
+    </div>
+    <p class="hint" style="margin:14px 0 0">Version 2.0. The rules are the original lung, liver and kidney rule-based algorithm (RBA) scripts, developed at the Center for Virtual Imaging Trials, Carl E. Ravin Advanced Imaging Laboratories, Department of Radiology, Duke University School of Medicine, by D’Anniballe, Tushar, Faryna et al. (<a href="https://doi.org/10.1186/s12911-022-01843-4">BMC Med Inform Decis Mak 2022</a>), run unchanged inside your browser with Python (Pyodide), and read without regard to capital letters. The original kidney script finds kidney-specific words such as hydronephrosis but does not count them as abnormal; this page keeps that behaviour and says so when it happens. Labels come from keyword rules, not from a person or a trained model, and can be wrong.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap affil">
+    <a href="https://tusharlabratory.github.io/" aria-label="Tushar Lab"><img class="lab" src="brand/tusharlab-logo-crop.svg" alt="Tushar Lab"></a>
+    <span class="div" aria-hidden="true"></span>
+    <a href="https://radiology.arizona.edu/" aria-label="Department of Radiology and Imaging Sciences, University of Arizona"><img class="dept" src="brand/radiology-imaging-sciences.png" alt="Radiology and Imaging Sciences, University of Arizona"></a>
+  </div>
+  <div class="wrap cols">
+    <div><b style="font-family:var(--font-head);font-size:1.05rem">RBA Explorer v2.0</b>
+      <p style="margin:6px 0 0">Rule-based lung, liver and kidney labels for radiology reports, grounded in the report text. Research demonstration, not for clinical use; non-commercial use only. Everything runs in your browser; report text is not uploaded or stored.</p>
+      <p style="margin:8px 0 0" id="cite">If you use the RBA, please cite: D’Anniballe VM, Tushar FI, Faryna K, et al. Multi-label annotation of text reports from computed tomography of the chest, abdomen, and pelvis using deep learning. <i>BMC Med Inform Decis Mak</i> 2022;22:102. <a href="https://doi.org/10.1186/s12911-022-01843-4">doi:10.1186/s12911-022-01843-4</a></p></div>
+    <div><b>Tool</b><br><a href="#" id="f-explorer">Explorer</a><br><a href="#" id="f-dict">Dictionary</a><br><a href="#how">How it works</a><br><a href="https://github.com/tusharlabratory/rba-body-ct-v2">Source code (Python package)</a><br><a href="https://gitlab.oit.duke.edu/railabs/LoGroup/multi-label-annotation-text-reports-body-CT">Version 1</a></div>
+    <div><b>Lab</b><br><a href="https://tusharlabratory.github.io/">Tushar Lab</a><br><a href="https://radiology.arizona.edu/">Department of Radiology and Imaging Sciences</a><br>University of Arizona</div>
+  </div>
+  <div class="wrap ack"><b>Acknowledgements.</b> The work was supported in part by seed funding from Duke Cancer Institute as part of NIH/NCI P30–CA014236, Center for Virtual Imaging Trials NIH/NIBIB P41-EB028744, MAIA Erasmus + University of Girona, and a GPU equipment grant from Nvidia Corp. This work was supported by startup funding from the Department of Radiology and Imaging Sciences, University of Arizona.</div>
+  <div class="wrap copy"><span>© 2026 Tushar's lab, UofA &amp; Joseph Lo's Lab Duke · Rule scripts © 2020-2021 Duke University, non-commercial use only</span><span id="ver">Tushar Lab · Department of Radiology and Imaging Sciences</span></div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const VARIANT = "lower2";
+const ORGANS = ["lung", "liver", "kidney"];
+const NAMES = {lung: "Lung", liver: "Liver", kidney: "Kidney"};
+const STORE = "rba_explorer_dictionary_v1";
+const EXAMPLES = [
+  {name: "CT chest, abdomen, pelvis", sub: "Nodule, steatosis, renal cyst", text: "EXAM: CT chest, abdomen and pelvis with contrast.\n\nFINDINGS:\nLungs: There is a 6 mm nodule in the right upper lobe. No pleural effusion. No pneumothorax.\nLiver: Hepatic steatosis. No focal liver lesion.\nKidneys: Simple cyst in the left kidney. Mild hydronephrosis on the right.\n\nIMPRESSION:\n1. Right upper lobe pulmonary nodule.\n2. Hepatic steatosis."},
+  {name: "Normal CT abdomen", sub: "Normal sentences", text: "EXAM: CT abdomen and pelvis.\n\nFINDINGS:\nLung bases: Clear.\nLiver: Normal.\nKidneys: Unremarkable.\n\nIMPRESSION:\nNo acute abnormality."},
+  {name: "CT pulmonary angiogram", sub: "All capitals", text: "FINDINGS:\nFILLING DEFECTS IN THE RIGHT LOWER LOBE PULMONARY ARTERIES.\nNO PLEURAL EFFUSION.\n\nIMPRESSION:\nACUTE PULMONARY EMBOLISM."},
+  {name: "Hedged finding", sub: "Try a deny word", text: "FINDINGS:\nLungs: Possible small nodule in the left lower lobe, unlikely to be significant.\nLiver: Normal.\n\nIMPRESSION:\nNo acute findings."},
+  {name: "Impression only", sub: "No FINDINGS section", text: "IMPRESSION:\n1. Left lower lobe pneumonia.\n2. Small left pleural effusion."},
+  {name: "Chest radiograph", sub: "No section headers", text: "Portable chest radiograph. Bibasilar atelectasis. No pneumothorax."}
+];
+const $ = id => document.getElementById(id);
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pretty = t => t.replace(/\\s\+/g, " ").replace(/\\s\*/g, "").replace(/\\w\+/g, "…").replace(/\\s/g, " ");
+let py = null, last = null, D = {}, dictOrgan = "lung", items = [];
+
+function setStatus(msg, err){ const s = $("status"); s.textContent = msg; s.className = "status" + (err ? " err" : ""); }
+function store(get, val){ try { if (get) return localStorage.getItem(STORE); if (val === null) localStorage.removeItem(STORE); else localStorage.setItem(STORE, val); } catch (e) { return null; } }
+
+/* ---------------- start-up ---------------- */
+async function boot(){
+  const sm = $("samples");
+  EXAMPLES.forEach((e, i) => {
+    const b = document.createElement("button"); b.className = "sample"; b.type = "button"; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<b>${esc(e.name)}</b><span>${esc(e.sub)}</span>`;
+    b.onclick = () => { document.querySelectorAll(".sample").forEach(x => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); $("report").value = e.text; run(); };
+    sm.appendChild(b);
+  });
+  $("report").value = EXAMPLES[0].text; sm.firstChild.setAttribute("aria-pressed", "true");
+  renderTiles(null); buildDictShell();
+  try {
+    py = await loadPyodide();
+    setStatus("Installing the sentence splitter (nltk 3.8.1)…");
+    await py.loadPackage(["micropip", "regex", "sqlite3"]);   // nltk imports sqlite3 (unvendored in Pyodide)
+    const mp = py.pyimport("micropip");
+    const wheels = ["nltk-3.8.1-py3-none-any.whl", "click-8.1.7-py3-none-any.whl", "joblib-1.4.2-py3-none-any.whl", "tqdm-4.66.5-py3-none-any.whl"]
+      .map(w => new URL("wheels/" + w, location.href).href);
+    await mp.install(wheels, {deps: false});
+    setStatus("Loading the rules…");
+    const files = ["py/rba_core.py", "py/rules/RBA_Lungs.py", "py/rules/RBA_Lung_Config.py",
+                   "py/rules/RBA_Liver.py", "py/rules/RBA_Liver_Config.py", "py/rules/RBA_Kidneys.py", "py/rules/RBA_Kidneys_Config.py"];
+    py.FS.mkdirTree("/home/pyodide/rba/rules"); py.FS.mkdirTree("/home/pyodide/nltk_data/tokenizers/punkt/PY3");
+    for (const f of files){
+      const r = await fetch(f); if (!r.ok) throw new Error("could not load " + f);
+      py.FS.writeFile("/home/pyodide/rba/" + f.replace(/^py\//, ""), await r.text());
+    }
+    const pk = await fetch("nltk_data/tokenizers/punkt/PY3/english.pickle"); if (!pk.ok) throw new Error("could not load the punkt model");
+    py.FS.writeFile("/home/pyodide/nltk_data/tokenizers/punkt/PY3/english.pickle", new Uint8Array(await pk.arrayBuffer()));
+    await py.runPythonAsync(`
+import sys, json
+sys.path.insert(0, "/home/pyodide/rba")
+import nltk
+nltk.data.path.insert(0, "/home/pyodide/nltk_data")
+import rba_core
+rba_core.sent_tokenize("Warm up. Second sentence.")
+def _run(text, scope):
+    return json.dumps(rba_core.explain(text, "${VARIANT}", scopes=(scope,), wrap=True))
+def _dict(o):
+    return json.dumps(rba_core.dictionary(o, "${VARIANT}"))
+def _set(o, js):
+    try:
+        return json.dumps({"ok": True, "edited": rba_core.set_dictionary(o, json.loads(js))})
+    except Exception as e:
+        return json.dumps({"ok": False, "error": str(e)})
+def _reset(o):
+    rba_core.reset_dictionary(o or None)
+def _overrides():
+    return json.dumps(rba_core.OVERRIDE)
+`);
+    $("ver").textContent = py.runPython("rba_core.VERSION") + " · Python " + py.runPython("import sys; sys.version.split()[0]") + " · nltk " + py.runPython("nltk.__version__");
+    const saved = store(true);
+    if (saved){
+      try { const o = JSON.parse(saved); let n = 0;
+        for (const k of ORGANS) if (o[k]){ const r = JSON.parse(py.globals.get("_set")(k, JSON.stringify(o[k]))); if (r.ok && r.edited) n++; }
+        if (n) $("dmsg").textContent = "Your edited dictionary was restored from this browser.";
+      } catch (e) { store(false, null); }
+    }
+    ORGANS.forEach(o => D[o] = JSON.parse(py.globals.get("_dict")(o)));
+    renderDict();
+    $("run").disabled = false; $("run").classList.remove("busy"); $("runlabel").textContent = "Process"; $("dapply").disabled = false;
+    run();
+  } catch (e){ console.error(e); $("run").classList.remove("busy"); $("runlabel").textContent = "Unavailable"; setStatus("Could not start Python in this browser: " + e.message, true); }
+}
+
+/* ---------------- run and render ---------------- */
+function run(){
+  if (!py) return;
+  const text = $("report").value;
+  if (!text.trim()){ setStatus("Paste a report first."); return; }
+  const t0 = performance.now();
+  try {
+    const res = JSON.parse(py.globals.get("_run")(text, $("scope").value));
+    res.scope = $("scope").value; last = res;
+    buildItems(); renderTiles(res); renderSource(); renderLabels(); renderJson();
+    setMode("view"); $("mode-view").disabled = false; $("out-json").disabled = false; $("dl").disabled = false;
+    setStatus("Processed in " + Math.round(performance.now() - t0) + " ms, in your browser.");
+  } catch (e){ console.error(e); setStatus("Error while running the rules: " + e.message, true); }
+}
+
+function buildItems(){
+  items = []; const r = last; if (r.skipped) return;
+  ORGANS.forEach(o => {
+    const x = r.scopes[r.scope][o];
+    x.evidence.forEach(e => items.push({organ: o, kind: e.counted ? "counted" : "notcounted", term: e.term, sentence: e.sentence, match: e.match, org: e.organ_match, specific: e.specific}));
+    x.normal.forEach(e => items.push({organ: o, kind: "normal", sentence: e.sentence, match: e.match, org: e.organ_match}));
+    x.denied.forEach(e => items.push({organ: o, kind: "denied", term: e.term, sentence: e.sentence, match: e.match, deny: e.deny}));
+    x.no_organ_word.forEach(e => items.push({organ: o, kind: "noorgan", term: e.term, sentence: e.sentence, match: e.match}));
+  });
+  items.forEach((it, i) => it.id = i);
+}
+
+function renderTiles(r){
+  const t = $("tiles"); let h = "";
+  ORGANS.forEach(o => {
+    const x = r && !r.skipped ? r.scopes[r.scope][o] : null;
+    const lab = x ? x.label : "–";
+    const sub = x ? (x.terms.length ? x.terms.map(pretty).join(", ") : (x.label === "normal" ? "normal sentence found" : "nothing recognised")) : "waiting for a report";
+    h += `<div class="tile t-${o}"><div class="k"><span class="dot" style="background:var(--${o})"></span>${NAMES[o]}</div><div class="v ${x ? x.label : ""}">${lab}</div><div class="s">${esc(sub)}</div></div>`;
+  });
+  const nd = r && !r.skipped ? ORGANS.reduce((a, o) => a + r.scopes[r.scope][o].denied.length, 0) : null;
+  h += `<div class="tile t-deny"><div class="k">Cancelled by deny words</div><div class="v">${nd === null ? "–" : nd}</div><div class="s">${nd === null ? "waiting for a report" : "sentences with a disease word and a deny word"}</div></div>`;
+  t.innerHTML = h;
+}
+
+function renderSource(){
+  const r = last, t = r.text, n = t.length;
+  const cls = Array.from({length: n}, () => new Set()), ids = Array.from({length: n}, () => []);
+  const add = (sp, c) => { if (!sp) return; for (let i = Math.max(0, sp[0]); i < Math.min(n, sp[1]); i++) cls[i].add(c); };
+  if (r.skipped) add([0, n], "notread");
+  else {
+    const S = r.sections; add(S.before, "notread");
+    if (r.scope === "findings_only") add(S.impression, "notread");
+    if (r.scope === "impression_only") add(S.findings, "notread");
+    (r.added_headers || []).forEach(sp => add(sp, "added"));
+    items.forEach(it => {
+      if (it.kind === "counted" || it.kind === "notcounted") { add(it.match, `t-${it.organ}-m`); add(it.org, "org-m"); }
+      if (it.kind === "normal") { add(it.match, "norm-m"); add(it.org, "org-m"); }
+      if (it.kind === "denied") add(it.deny, "deny-m");
+      if (it.sentence) for (let i = Math.max(0, it.sentence[0]); i < Math.min(n, it.sentence[1]); i++) ids[i].push(it.id);
+    });
+  }
+  let html = "", cur = null, buf = "", curIds = "";
+  for (let i = 0; i <= n; i++){
+    const key = i < n ? [...cls[i]].sort().join(" ") + "|" + ids[i].join(",") : null;
+    if (key !== cur){
+      if (buf){ const [c, d] = cur.split("|"); html += `<span${c ? ` class="${c}"` : ""}${d ? ` data-i="${d}"` : ""}>${esc(buf)}</span>`; }
+      buf = ""; cur = key;
+    }
+    if (i < n) buf += t[i];
+  }
+  $("source").innerHTML = html;
+  $("custom").hidden = !(r.custom_dictionary && r.custom_dictionary.length);
+  if (!$("custom").hidden) $("custom").textContent = "Edited dictionary in use for " + r.custom_dictionary.map(o => NAMES[o]).join(", ") + ". Labels can differ from the published rules.";
+  $("wrapnote").hidden = !r.wrap_note; if (r.wrap_note) $("wrapnote").textContent = r.wrap_note + " Added headers are shown in blue italics.";
+}
+
+function quote(sp){ return sp ? esc(last.text.slice(sp[0], sp[1]).trim()) : ""; }
+function reason(o, x){
+  const n = o, e = x.evidence.find(e => e.counted);
+  if (x.label === "abnormal") return e ? (e.specific ? `Counted the ${n}-specific word “${esc(pretty(e.term))}”, with no deny word in its sentence.` : `Counted “${esc(pretty(e.term))}” with the ${n} word “${quote(e.organ_match)}” in the same sentence, with no deny word.`) : `Counted ${x.terms.map(pretty).join(", ")}.`;
+  if (x.label === "normal") return `No disease word counted, and a short sentence (${D[o] ? D[o].normal_max_words : 15} words or fewer) names the ${n} with a normal word.`;
+  return x.note ? esc(x.note) : `No counted disease word and no short normal sentence about the ${n}.`;
+}
+function renderLabels(){
+  const r = last, L = $("labels"); $("placeholder").hidden = true;
+  if (r.skipped){ L.innerHTML = `<div class="placeholder">No text to read.</div>`; showOut("labels"); return; }
+  let h = "";
+  ORGANS.forEach(o => {
+    const x = r.scopes[r.scope][o], mine = items.filter(it => it.organ === o);
+    const card = it => {
+      const tag = {counted: `<span class="tag counted">counted</span>`, notcounted: `<span class="tag">found, not counted</span>`, normal: `<span class="tag normal">normal sentence</span>`,
+                   denied: `<span class="tag denied">cancelled by “${quote(it.deny)}”</span>`, noorgan: `<span class="tag">no ${o} word</span>`}[it.kind];
+      const term = it.kind === "normal" ? `<span class="term">${quote(it.match) || "normal"}</span>` : `<span class="term">${esc(pretty(it.term))}</span>`;
+      const extra = it.org && (it.kind === "counted" || it.kind === "normal") ? `<span style="color:var(--muted)">with “${quote(it.org)}”</span>` : "";
+      return `<button type="button" class="item k-${it.kind} o-${o}" data-i="${it.id}"><div class="top">${term}${tag}${extra}</div><div class="q">${quote(it.sentence)}</div></button>`;
+    };
+    const main = mine.filter(it => it.kind !== "noorgan"), side = mine.filter(it => it.kind === "noorgan");
+    h += `<div class="organ"><div class="organ-head"><span class="dot" style="background:var(--${o})"></span><h4>${NAMES[o]}</h4><span class="chip c-${x.label}">${x.label}</span></div>
+      <div class="organ-why">${reason(o, x)}</div>
+      <div class="items">${main.length ? main.map(card).join("") : `<div class="hint" style="padding:2px 4px">No sentence about the ${o} was recognised.</div>`}</div>
+      ${side.length ? `<details><summary>Disease words without a ${o} word in the same sentence (${side.length}, not counted)</summary><div class="items" style="padding:0">${side.map(card).join("")}</div></details>` : ""}</div>`;
+  });
+  L.innerHTML = h; showOut("labels");
+  L.querySelectorAll(".item").forEach(el => {
+    const on = () => light(+el.dataset.i, true), off = () => light(+el.dataset.i, false);
+    el.addEventListener("mouseenter", on); el.addEventListener("mouseleave", off); el.addEventListener("focus", on); el.addEventListener("blur", off);
+    el.addEventListener("click", () => { setMode("view"); light(+el.dataset.i, true, true); });
+  });
+}
+function light(id, on, scroll){
+  const it = items[id]; let first = null;
+  document.querySelectorAll("#source span[data-i]").forEach(s => { if (s.dataset.i.split(",").includes(String(id))){ s.classList.toggle("lit", on); if (!first) first = s; } });
+  if (on && scroll && first) first.scrollIntoView({block: "center", behavior: "smooth"});
+}
+function renderJson(){ $("json").textContent = JSON.stringify(last, null, 1); }
+function showOut(which){ $("labels").hidden = which !== "labels"; $("json").hidden = which !== "json"; $("out-labels").setAttribute("aria-pressed", which === "labels"); $("out-json").setAttribute("aria-pressed", which === "json"); }
+function setMode(m){ $("report").hidden = m !== "edit"; $("sourcewrap").hidden = m !== "view"; $("mode-edit").setAttribute("aria-pressed", m === "edit"); $("mode-view").setAttribute("aria-pressed", m === "view"); if (m === "edit") $("report").focus(); }
+
+/* ---------------- dictionary editor ---------------- */
+const FIELDS = [
+  {key: "common", col: 1, big: true, label: () => "Disease words that need an organ word",
+   help: o => `Counted only when a ${o} word is in the same sentence and no deny word is.`},
+  {key: "specific", col: 2, label: o => `${cap(o)}-specific disease words`,
+   help: o => o === "kidney" ? "No organ word needed. The original kidney script finds these words but does not count them as abnormal; this page keeps that behaviour." : "No organ word needed; counted when no deny word is in the sentence."},
+  {key: "organ_words", col: 2, label: o => `${cap(o)} words used with disease words`, help: o => `A common disease word counts for the ${o} only when one of these is in the same sentence.`},
+  {key: "organ_words_normal", col: 2, label: o => `${cap(o)} words in “no … abnormality” sentences`, help: () => "Used for normal sentences of the form “no … abnormality”."},
+  {key: "extra_deny", col: 2, label: () => "Your extra deny words", help: o => `Plain words or phrases, such as unlikely. A sentence with one is not counted for any ${o} disease word. Added to the built-in deny words.`}
+];
+const lines = s => s.split("\n").map(x => x.trim()).filter(Boolean);
+const plural = n => n + (n === 1 ? " entry" : " entries");
+function buildDictShell(){
+  const seg = $("dorgans");
+  ORGANS.forEach(o => { const b = document.createElement("button"); b.type = "button"; b.dataset.o = o; b.innerHTML = `<span class="dot" style="background:var(--${o})"></span>${NAMES[o]}`; b.onclick = () => { dictOrgan = o; renderDict(); }; seg.appendChild(b); });
+  FIELDS.forEach(F => {
+    const d = document.createElement("div"); d.className = "dfield" + (F.big ? " big" : "");
+    d.innerHTML = `<div class="head"><label for="df-${F.key}" id="dl-${F.key}"></label><span class="count" id="dc-${F.key}"></span></div><div class="help" id="dh-${F.key}"></div><textarea id="df-${F.key}" spellcheck="false"></textarea>`;
+    $("dcol" + F.col).appendChild(d);
+    d.querySelector("textarea").addEventListener("input", e => { $("dc-" + F.key).textContent = plural(lines(e.target.value).length); });
+  });
+}
+function renderDict(){
+  document.querySelectorAll("#dorgans button").forEach(b => b.setAttribute("aria-pressed", b.dataset.o === dictOrgan));
+  const x = D[dictOrgan]; if (!x) return;
+  $("dstate").innerHTML = ORGANS.some(o => D[o] && D[o].edited) ? `<span class="pill ed">Edited: ${ORGANS.filter(o => D[o].edited).map(o => NAMES[o]).join(", ")}</span>` : `<span class="pill pub">Published rules</span>`;
+  FIELDS.forEach(F => { $("dl-" + F.key).textContent = F.label(dictOrgan); $("dh-" + F.key).textContent = F.help(dictOrgan); $("df-" + F.key).value = (x[F.key] || []).join("\n"); $("dc-" + F.key).textContent = plural((x[F.key] || []).length); });
+  const chips = a => `<div class="chips">${a.map(w => `<span class="wchip">${esc(w)}</span>`).join("")}</div>`;
+  $("dbuiltin").innerHTML = `<p class="hint" style="margin:0 0 10px">${NAMES[dictOrgan]}. Some disease words also have their own extra patterns in the code (for example nodule, mass and effusion for the lung).</p>
+    <div class="small">Deny words for every disease word</div>${chips(x.builtin_deny)}
+    <div class="small">Normal words (the sentence must also name the ${dictOrgan} and have ${x.normal_max_words} words or fewer)</div>${chips(x.builtin_normal)}
+    <div class="small">Normal sentence forms</div>${chips(x.builtin_normal_no_abnormality)}
+    <div class="small">Words that stop a sentence from counting as normal</div>${chips(x.builtin_normal_blockers)}`;
+}
+function afterDictChange(msg){
+  ORGANS.forEach(o => D[o] = JSON.parse(py.globals.get("_dict")(o)));
+  const ov = py.globals.get("_overrides")(); store(false, ov === "{}" ? null : ov);
+  $("dmsg").className = "dmsg"; $("dmsg").textContent = msg; renderDict(); run();
+}
+$("dapply").onclick = () => {
+  const lists = {}; FIELDS.forEach(F => lists[F.key] = lines($("df-" + F.key).value));
+  const r = JSON.parse(py.globals.get("_set")(dictOrgan, JSON.stringify(lists)));
+  if (!r.ok){ $("dmsg").className = "dmsg err"; $("dmsg").textContent = "Not applied: an entry is not a valid pattern (" + r.error + ")."; return; }
+  afterDictChange(r.edited ? `${NAMES[dictOrgan]} dictionary applied. Open Explorer to see the result.` : `${NAMES[dictOrgan]} dictionary matches the published rules.`);
+};
+$("dreset").onclick = () => { py.globals.get("_reset")(dictOrgan); afterDictChange(`${NAMES[dictOrgan]} dictionary reset to the published rules.`); };
+$("dresetall").onclick = () => { py.globals.get("_reset")(""); afterDictChange("All dictionaries reset to the published rules."); };
+$("dsave").onclick = () => {
+  const out = {format: "rba-explorer-dictionary", version: 1, core: $("ver").textContent, organs: {}};
+  ORGANS.forEach(o => { out.organs[o] = {}; FIELDS.forEach(F => out.organs[o][F.key] = D[o][F.key]); });
+  download(JSON.stringify(out, null, 1), "rba_dictionary.json");
+};
+$("dloadbtn").onclick = () => $("dload").click();
+$("dload").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const j = JSON.parse(await f.text()); const organs = j.organs || j; const bad = [];
+    for (const o of ORGANS) if (organs[o]){ const r = JSON.parse(py.globals.get("_set")(o, JSON.stringify(organs[o]))); if (!r.ok) bad.push(NAMES[o] + ": " + r.error); }
+    afterDictChange(bad.length ? "Loaded with problems: " + bad.join("; ") : "Dictionary loaded.");
+  } catch (err){ $("dmsg").className = "dmsg err"; $("dmsg").textContent = "Could not read that file: " + err.message; }
+  e.target.value = "";
+};
+function download(text, name){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type: "application/json"})); a.download = name; a.click(); URL.revokeObjectURL(a.href); }
+
+/* ---------------- views and wiring ---------------- */
+function showView(v){
+  $("view-explorer").hidden = v !== "explorer"; $("view-dict").hidden = v !== "dict";
+  $("nav-explorer").setAttribute("aria-current", v === "explorer" ? "page" : "false"); $("nav-dict").setAttribute("aria-current", v === "dict" ? "page" : "false");
+  if (v === "dict") renderDict();
+  window.scrollTo({top: document.querySelector(".hero").offsetHeight - 10, behavior: "smooth"});
+}
+$("nav-explorer").onclick = () => showView("explorer"); $("nav-dict").onclick = () => showView("dict");
+$("f-explorer").onclick = e => { e.preventDefault(); showView("explorer"); }; $("f-dict").onclick = e => { e.preventDefault(); showView("dict"); };
+$("mode-edit").onclick = () => setMode("edit"); $("mode-view").onclick = () => setMode("view");
+$("out-labels").onclick = () => showOut("labels"); $("out-json").onclick = () => showOut("json");
+$("clear").onclick = () => { $("report").value = ""; setMode("edit"); document.querySelectorAll(".sample").forEach(x => x.setAttribute("aria-pressed", "false")); };
+$("run").onclick = run;
+$("scope").onchange = () => last && run();
+$("report").addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run(); });
+$("dl").onclick = () => last && download(JSON.stringify(last, null, 1), "rba_result.json");
+boot();
+</script>
+</body>
+</html>
