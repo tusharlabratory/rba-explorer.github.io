@@ -17,7 +17,7 @@
 :root{
   --az-red:#ab0520; --az-blue:#0c234b; --azurite:#1e5288; --arroyo:#106ab1; --cloud:#e5eff7; --caliche:#f2efea;
   --ink:#1e293b; --head:#0f172a; --muted:#526070; --faint:#8794a3; --line:#e2e8f0; --line2:#cbd5e1;
-  --bg:#f6f7f9; --panel:#ffffff; --panel2:#f8fafc;
+  --bg:#ffffff; --panel:#ffffff; --panel2:#f8fafc;
   --lung:#106ab1; --lung-bg:#e3f0fa; --liver:#b45309; --liver-bg:#fdf0dc; --kidney:#6d3fa8; --kidney-bg:#f0e8fa;
   --abn:#ab0520; --abn-bg:#fbe8eb; --nor:#1f7a44; --nor-bg:#e5f4eb; --unk:#5b6675; --unk-bg:#edf0f3;
   --lit:#fff3b0; --lit-line:#e0b400;
@@ -43,20 +43,44 @@ button,select,textarea,input{font:inherit;color:inherit}
 .brand img{height:30px;width:auto;display:block}
 .brand .sep{width:1px;height:26px;background:var(--line)}
 .nav{display:flex;gap:2px;margin-left:auto}
-.nav button,.nav a{background:none;border:0;color:#475569;padding:7px 11px;border-radius:7px;font-weight:500;font-size:.92rem;cursor:pointer}
+.nav button,.nav a{white-space:nowrap;background:none;border:0;color:#475569;padding:7px 11px;border-radius:7px;font-weight:500;font-size:.92rem;cursor:pointer}
 .nav button:hover,.nav a:hover{background:rgba(171,5,32,.06);color:var(--az-red);text-decoration:none}
 .nav button[aria-current="page"]{color:var(--az-red);font-weight:600;box-shadow:inset 0 -2px 0 var(--az-red);border-radius:7px 7px 0 0}
-@media (max-width:640px){.brand .name{display:none}.nav button,.nav a{padding:7px 7px;font-size:.86rem}}
+@media (max-width:640px){.brand .name{display:none}.brand .sep{display:none}.site-header .wrap{gap:8px}.nav button,.nav a{padding:6px 6px;font-size:.82rem}}
 
 /* hero */
-.hero{text-align:center;padding:44px 0 26px}
-.eyebrow{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--az-red);margin-bottom:10px}
-.hero h1{font-size:clamp(2rem,4.4vw,3rem);letter-spacing:-.015em;color:var(--az-blue)}
-.hero h1 .ver{font-size:.5em;color:var(--az-red);vertical-align:super;letter-spacing:0}
-.lead{max-width:720px;margin:12px auto 0;color:var(--muted);font-size:1.06rem}
-.affline{margin-top:10px;color:var(--faint);font-size:.9rem}
-.notice{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:18px auto 0;max-width:760px;background:var(--caliche);border-left:4px solid var(--az-red);border-radius:8px;padding:9px 14px;font-size:.9rem;color:#4b3b2a;text-align:left}
-.notice .lock{color:var(--nor);font-weight:600;white-space:nowrap}
+.hero{position:relative;overflow:hidden;text-align:left;padding:64px 0 52px;margin-bottom:28px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#ffffff 0%,#fbfcfe 100%)}
+.hero .wrap{position:relative;z-index:1}
+.hero-copy{max-width:580px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.76rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--az-red);margin-bottom:14px}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--az-red)}
+.hero h1{font-size:clamp(2.3rem,5vw,3.6rem);letter-spacing:-.02em;color:var(--az-blue)}
+.hero h1 .ver{font-size:.42em;color:var(--az-red);vertical-align:super;letter-spacing:0;margin-left:2px}
+.lead{max-width:600px;margin:16px 0 0;color:#3b4a5c;font-size:1.1rem;line-height:1.6}
+.affline{margin-top:14px;color:var(--muted);font-size:.9rem}
+.notice{display:flex;flex-direction:column;width:fit-content;max-width:100%;gap:3px;align-items:flex-start;margin:22px 0 0;background:#fff;border:1px solid var(--line);border-left:4px solid var(--az-red);border-radius:8px;padding:9px 14px;font-size:.88rem;color:#4b3b2a;text-align:left;box-shadow:var(--shadow)}
+/* bottom row of the hero: notice on the left, logos on the right */
+.hero-foot{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin-top:22px}
+.hero-foot .notice{margin:0}
+.hero-logos{display:flex;align-items:center;gap:18px}
+.hero-logos img{display:block;width:auto} .hero-logos img.lab{height:46px} .hero-logos img.dept{height:34px}
+.hero-logos .div{width:1px;height:38px;background:var(--line2)}
+@media (max-width:600px){.hero-logos{gap:12px}.hero-logos img.lab{height:38px}.hero-logos img.dept{height:28px}}
+/* faint report language behind the hero (made-up text, decorative) */
+.hero-bg{position:absolute;top:0;bottom:0;right:0;width:52%;z-index:0;pointer-events:none;user-select:none;overflow:hidden;
+  font:13.5px/2.05 var(--mono);color:#7b8796;white-space:pre;padding:26px 0 0 40px;opacity:.55;filter:blur(1.1px);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 32%,#000 78%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 18%,#000 80%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,#000 32%,#000 78%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 18%,#000 80%,transparent 100%);mask-composite:intersect}
+.hero-bg .lines{animation:drift 60s linear infinite alternate}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-90px)}}
+.hero-bg b{font-weight:700;color:#334155}
+.hero-bg .hl-lung{background:var(--lung-bg);color:var(--lung);border-radius:3px;padding:0 2px}
+.hero-bg .hl-liver{background:var(--liver-bg);color:var(--liver);border-radius:3px;padding:0 2px}
+.hero-bg .hl-kidney{background:var(--kidney-bg);color:var(--kidney);border-radius:3px;padding:0 2px}
+.hero-bg .hl-deny{color:var(--abn);text-decoration:underline wavy;text-decoration-thickness:1px;text-underline-offset:3px}
+@media (max-width:900px){.hero-bg{width:100%;opacity:.08;padding-left:20px}.hero{padding:40px 0 34px}}
+.notice .lock{color:var(--nor);font-weight:600}
 
 /* cards */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
@@ -66,7 +90,7 @@ button,select,textarea,input{font:inherit;color:inherit}
 .hint{color:var(--faint);font-size:.86rem}
 
 /* samples */
-.samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .sample{text-align:left;border:1px solid var(--line2);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
 .sample b{display:block;font-weight:600;font-size:.93rem;color:var(--head)}
 .sample span{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
@@ -202,13 +226,39 @@ code{font:12.5px var(--mono);background:var(--panel2);border:1px solid var(--lin
   </nav>
 </div></header>
 
-<section class="hero"><div class="wrap">
-  <span class="eyebrow">Rule-based labels</span>
-  <h1>RBA Explorer <span class="ver">v2.0</span></h1>
-  <p class="lead">Paste a radiology report and see the lung, liver and kidney labels from the rule-based algorithm, with the exact sentence and words behind every label.</p>
-  <p class="affline">Tushar Lab · Department of Radiology and Imaging Sciences · University of Arizona</p>
-  <div class="notice"><span><strong>Research demonstration, not for clinical use.</strong></span><span class="lock">&#128274; Runs in your browser. Report text is never uploaded.</span></div>
-</div></section>
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true"><div class="lines"><b>EXAM:</b> CT chest, abdomen and pelvis with contrast.
+<b>FINDINGS:</b>
+<span class="hl-lung">Lungs</span>: 6 mm solid <span class="hl-lung">nodule</span> in the right upper lobe.
+No pleural effusion. Mild dependent <span class="hl-lung">atelectasis</span>.
+<span class="hl-liver">Liver</span>: diffuse low attenuation, consistent with <span class="hl-liver">steatosis</span>.
+No focal <span class="hl-liver">hepatic</span> lesion. Gallbladder is unremarkable.
+<span class="hl-kidney">Kidneys</span>: 1.8 cm simple <span class="hl-kidney">cyst</span>, left lower pole.
+Mild right <span class="hl-kidney">hydronephrosis</span>. No renal calculi.
+Spleen, pancreas and adrenal glands are normal.
+Possible <span class="hl-deny">small</span> hiatal hernia, not excluded.
+<b>IMPRESSION:</b>
+1. 6 mm right upper lobe pulmonary <span class="hl-lung">nodule</span>.
+2. Hepatic <span class="hl-liver">steatosis</span>.
+3. Simple left renal <span class="hl-kidney">cyst</span>; mild right <span class="hl-kidney">hydronephrosis</span>.
+<b>EXAM:</b> CT pulmonary angiogram.
+<b>FINDINGS:</b> No pulmonary embolism. <span class="hl-lung">Lungs</span> are clear.
+<b>IMPRESSION:</b> No acute cardiopulmonary abnormality.</div></div>
+  <div class="wrap"><div class="hero-copy">
+    <span class="eyebrow">Rule-based labels for radiology reports</span>
+    <h1>RBA Explorer <span class="ver">v2.0</span></h1>
+    <p class="lead">Paste a radiology report and see the lung, liver and kidney labels from the rule-based algorithm, with the exact sentence and words behind every label.</p>
+    <p class="affline">Tushar Lab · Department of Radiology and Imaging Sciences · University of Arizona</p>
+  </div>
+  <div class="hero-foot">
+    <div class="notice"><span><strong>Research demonstration, not for clinical use.</strong></span><span class="lock">&#128274; Runs in your browser. Report text is never uploaded.</span></div>
+    <div class="hero-logos">
+      <a href="https://tusharlabratory.github.io/" aria-label="Tushar Lab"><img class="lab" src="brand/tusharlab-logo-crop.svg" alt="Tushar Lab"></a>
+      <span class="div" aria-hidden="true"></span>
+      <a href="https://radiology.arizona.edu/" aria-label="Department of Radiology and Imaging Sciences, University of Arizona"><img class="dept" src="brand/radiology-imaging-sciences.png" alt="Radiology and Imaging Sciences, University of Arizona"></a>
+    </div>
+  </div></div>
+</section>
 
 <main class="wrap">
   <!-- ================= Explorer ================= -->
@@ -308,11 +358,6 @@ code{font:12.5px var(--mono);background:var(--panel2);border:1px solid var(--lin
 </main>
 
 <footer class="site-footer">
-  <div class="wrap affil">
-    <a href="https://tusharlabratory.github.io/" aria-label="Tushar Lab"><img class="lab" src="brand/tusharlab-logo-crop.svg" alt="Tushar Lab"></a>
-    <span class="div" aria-hidden="true"></span>
-    <a href="https://radiology.arizona.edu/" aria-label="Department of Radiology and Imaging Sciences, University of Arizona"><img class="dept" src="brand/radiology-imaging-sciences.png" alt="Radiology and Imaging Sciences, University of Arizona"></a>
-  </div>
   <div class="wrap cols">
     <div><b style="font-family:var(--font-head);font-size:1.05rem">RBA Explorer v2.0</b>
       <p style="margin:6px 0 0">Rule-based lung, liver and kidney labels for radiology reports, grounded in the report text. Research demonstration, not for clinical use; non-commercial use only. Everything runs in your browser; report text is not uploaded or stored.</p>
@@ -335,8 +380,7 @@ const EXAMPLES = [
   {name: "Normal CT abdomen", sub: "Normal sentences", text: "EXAM: CT abdomen and pelvis.\n\nFINDINGS:\nLung bases: Clear.\nLiver: Normal.\nKidneys: Unremarkable.\n\nIMPRESSION:\nNo acute abnormality."},
   {name: "CT pulmonary angiogram", sub: "All capitals", text: "FINDINGS:\nFILLING DEFECTS IN THE RIGHT LOWER LOBE PULMONARY ARTERIES.\nNO PLEURAL EFFUSION.\n\nIMPRESSION:\nACUTE PULMONARY EMBOLISM."},
   {name: "Hedged finding", sub: "Try a deny word", text: "FINDINGS:\nLungs: Possible small nodule in the left lower lobe, unlikely to be significant.\nLiver: Normal.\n\nIMPRESSION:\nNo acute findings."},
-  {name: "Impression only", sub: "No FINDINGS section", text: "IMPRESSION:\n1. Left lower lobe pneumonia.\n2. Small left pleural effusion."},
-  {name: "Chest radiograph", sub: "No section headers", text: "Portable chest radiograph. Bibasilar atelectasis. No pneumothorax."}
+  {name: "Impression only", sub: "No FINDINGS section", text: "IMPRESSION:\n1. Left lower lobe pneumonia.\n2. Small left pleural effusion."}
 ];
 const $ = id => document.getElementById(id);
 const cap = s => s[0].toUpperCase() + s.slice(1);
