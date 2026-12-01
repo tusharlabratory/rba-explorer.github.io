@@ -99,7 +99,7 @@ button,select,textarea,input{font:inherit;color:inherit}
 .sample[aria-pressed="true"] b,.sample[aria-pressed="true"] span{color:#fff}
 
 /* metric tiles */
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{border:1px solid var(--line);border-top:3px solid var(--line2);border-radius:10px;padding:12px 14px;background:#fff}
 .tile.t-lung{border-top-color:var(--lung)} .tile.t-liver{border-top-color:var(--liver)} .tile.t-kidney{border-top-color:var(--kidney)} .tile.t-deny{border-top-color:var(--az-red)}
@@ -112,10 +112,12 @@ button,select,textarea,input{font:inherit;color:inherit}
 /* studio panels */
 .studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 @media (max-width:960px){.studio{grid-template-columns:1fr}}
-.pane{border:1px solid var(--line);border-radius:13px;background:var(--panel2);display:flex;flex-direction:column;min-height:520px;min-width:0}
-.pane-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff;border-radius:13px 13px 0 0;flex-wrap:wrap}
+.pane{border:1px solid var(--line);border-radius:13px;background:var(--panel2);display:flex;flex-direction:column;min-height:460px;min-width:0}
+.pane-head{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff;border-radius:13px 13px 0 0;flex-wrap:wrap}
 .pane-head .num{font-family:var(--font-head);font-weight:700;color:var(--az-red);font-size:.95rem}
 .pane-head h3{font-size:1.02rem}
+.pane-head .hint{font-size:.82rem}
+.pane-head.flat{background:none;border:0;padding:0 0 14px;border-radius:0}
 .pane-head .right{margin-left:auto;display:flex;gap:6px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff}
 .seg button{border:0;background:none;padding:5px 11px;font-size:.84rem;cursor:pointer;color:#475569;display:flex;align-items:center;gap:6px}
@@ -124,9 +126,10 @@ button,select,textarea,input{font:inherit;color:inherit}
 .iconbtn{border:1px solid var(--line2);background:#fff;border-radius:999px;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;color:#475569}
 .iconbtn:hover{border-color:var(--az-blue);color:var(--az-blue)}
 .pane-body{padding:14px;flex:1;display:flex;flex-direction:column;min-height:0}
-textarea#report{flex:1;min-height:440px;width:100%;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:14px;font:13.5px/1.65 var(--mono);background:#fff;color:var(--ink)}
-#sourcewrap{position:sticky;top:78px}
-.source{white-space:pre-wrap;font:13.5px/1.85 var(--mono);background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;max-height:calc(100vh - 150px);overflow-wrap:anywhere}
+textarea#report{flex:1;min-height:400px;width:100%;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:14px;font:13.5px/1.65 var(--mono);background:#fff;color:var(--ink)}
+#sourcewrap{display:flex;flex-direction:column;flex:1;min-height:0}
+#sourcewrap.stale .source{opacity:.45}
+.source{flex:1;white-space:pre-wrap;font:13.5px/1.85 var(--mono);background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;min-height:400px;max-height:560px;overflow-wrap:anywhere}
 .wrapnote{background:var(--cloud);border-left:4px solid var(--azurite);border-radius:8px;padding:8px 12px;font-size:.86rem;margin-bottom:10px;color:#1e3a5f}
 .custom{background:#fff4d6;border-left:4px solid #c08a00;border-radius:8px;padding:8px 12px;font-size:.86rem;margin-bottom:10px;color:#6b4c00}
 /* source highlights */
@@ -142,7 +145,10 @@ textarea#report{flex:1;min-height:440px;width:100%;resize:vertical;border:1px so
 /* structured output */
 .placeholder{margin:auto;text-align:center;color:var(--faint);max-width:340px;padding:40px 0}
 .placeholder svg{display:block;margin:0 auto 10px;color:var(--line2)}
-.organ{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+#labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:960px){#labels{grid-template-columns:1fr}}
+.organ{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;border-top:3px solid var(--line2)}
+.organ.o-lung{border-top-color:var(--lung)} .organ.o-liver{border-top-color:var(--liver)} .organ.o-kidney{border-top-color:var(--kidney)}
 .organ-head{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .organ-head h4{margin:0;font-size:1rem;font-weight:700;color:var(--head)}
 .chip{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:2px 9px;text-transform:lowercase}
@@ -269,33 +275,21 @@ Possible <span class="hl-deny">small</span> hiatal hernia, not excluded.
     </section>
 
     <section class="card" aria-label="Explorer">
-      <div class="tiles" id="tiles"></div>
       <div class="studio">
         <div class="pane">
-          <div class="pane-head"><span class="num">01</span><h3>Source report</h3>
-            <div class="right">
-              <div class="seg" role="group" aria-label="Source view">
-                <button id="mode-edit" aria-pressed="true">Edit</button><button id="mode-view" aria-pressed="false" disabled>Highlights</button>
-              </div>
-              <button class="iconbtn" id="clear" title="Clear the text" aria-label="Clear the text">&#10005;</button>
-            </div>
+          <div class="pane-head"><span class="num">01</span><h3>Original report</h3><span class="hint">As written. Paste or edit here.</span>
+            <div class="right"><button class="iconbtn" id="clear" title="Clear the text" aria-label="Clear the text">&#10005;</button></div>
           </div>
           <div class="pane-body">
             <textarea id="report" spellcheck="false" aria-label="Report text" placeholder="Paste a radiology report. FINDINGS and IMPRESSION sections are read; a report with only one of them, or none, is read as described under How it works."></textarea>
-            <div id="sourcewrap" hidden><div class="custom" id="custom" hidden></div><div class="wrapnote" id="wrapnote" hidden></div><div class="source" id="source"></div></div>
           </div>
         </div>
         <div class="pane">
-          <div class="pane-head"><span class="num">02</span><h3>Structured labels</h3>
-            <div class="right"><div class="seg" role="group" aria-label="Output view">
-              <button id="out-labels" aria-pressed="true">Labels</button><button id="out-json" aria-pressed="false" disabled>JSON</button>
-            </div><button class="iconbtn" id="dl" title="Download the result as JSON" aria-label="Download the result as JSON" disabled>&#8595;</button></div>
-          </div>
-          <div class="pane-body" id="outbody">
-            <div class="placeholder" id="placeholder"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-              Process a report to see its labels. Point at a finding to light up its sentence in the report.</div>
-            <div id="labels" hidden></div>
-            <pre class="json" id="json" hidden></pre>
+          <div class="pane-head"><span class="num">02</span><h3>Highlighted report</h3><span class="hint">What the rules read and matched.</span></div>
+          <div class="pane-body">
+            <div class="placeholder" id="hlplaceholder"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>
+              Process a report to see the organ, disease, normal and deny words the rules matched.</div>
+            <div id="sourcewrap" hidden><div class="custom" id="stalenote" hidden>The original report has changed. Press Process to update.</div><div class="custom" id="custom" hidden></div><div class="wrapnote" id="wrapnote" hidden></div><div class="source" id="source"></div></div>
           </div>
         </div>
       </div>
@@ -315,6 +309,21 @@ Possible <span class="hl-deny">small</span> hiatal hernia, not excluded.
         </div>
       </div>
       <div class="status" id="status">Loading Python in your browser. The first visit downloads about 15 MB.</div>
+    </section>
+
+    <section class="card" aria-label="Structured labels">
+      <div class="pane-head flat"><span class="num">03</span><h3>Structured labels</h3><span class="hint">Point at a finding to light up its sentence in the highlighted report.</span>
+        <div class="right"><div class="seg" role="group" aria-label="Output view">
+          <button id="out-labels" aria-pressed="true">Labels</button><button id="out-json" aria-pressed="false" disabled>JSON</button>
+        </div><button class="iconbtn" id="dl" title="Download the result as JSON" aria-label="Download the result as JSON" disabled>&#8595;</button></div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div id="outbody">
+        <div class="placeholder" id="placeholder"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          Process a report to see its labels.</div>
+        <div id="labels" hidden></div>
+        <pre class="json" id="json" hidden></pre>
+      </div>
     </section>
   </div>
 
@@ -466,7 +475,7 @@ function run(){
     const res = JSON.parse(py.globals.get("_run")(text, $("scope").value));
     res.scope = $("scope").value; last = res;
     buildItems(); renderTiles(res); renderSource(); renderLabels(); renderJson();
-    setMode("view"); $("mode-view").disabled = false; $("out-json").disabled = false; $("dl").disabled = false;
+    $("hlplaceholder").hidden = true; $("sourcewrap").hidden = false; $("sourcewrap").classList.remove("stale"); $("stalenote").hidden = true; $("out-json").disabled = false; $("dl").disabled = false;
     setStatus("Processed in " + Math.round(performance.now() - t0) + " ms, in your browser.");
   } catch (e){ console.error(e); setStatus("Error while running the rules: " + e.message, true); }
 }
@@ -549,7 +558,7 @@ function renderLabels(){
       return `<button type="button" class="item k-${it.kind} o-${o}" data-i="${it.id}"><div class="top">${term}${tag}${extra}</div><div class="q">${quote(it.sentence)}</div></button>`;
     };
     const main = mine.filter(it => it.kind !== "noorgan"), side = mine.filter(it => it.kind === "noorgan");
-    h += `<div class="organ"><div class="organ-head"><span class="dot" style="background:var(--${o})"></span><h4>${NAMES[o]}</h4><span class="chip c-${x.label}">${x.label}</span></div>
+    h += `<div class="organ o-${o}"><div class="organ-head"><span class="dot" style="background:var(--${o})"></span><h4>${NAMES[o]}</h4><span class="chip c-${x.label}">${x.label}</span></div>
       <div class="organ-why">${reason(o, x)}</div>
       <div class="items">${main.length ? main.map(card).join("") : `<div class="hint" style="padding:2px 4px">No sentence about the ${o} was recognised.</div>`}</div>
       ${side.length ? `<details><summary>Disease words without a ${o} word in the same sentence (${side.length}, not counted)</summary><div class="items" style="padding:0">${side.map(card).join("")}</div></details>` : ""}</div>`;
@@ -558,17 +567,17 @@ function renderLabels(){
   L.querySelectorAll(".item").forEach(el => {
     const on = () => light(+el.dataset.i, true), off = () => light(+el.dataset.i, false);
     el.addEventListener("mouseenter", on); el.addEventListener("mouseleave", off); el.addEventListener("focus", on); el.addEventListener("blur", off);
-    el.addEventListener("click", () => { setMode("view"); light(+el.dataset.i, true, true); });
+    el.addEventListener("click", () => light(+el.dataset.i, true, true));
   });
 }
 function light(id, on, scroll){
   const it = items[id]; let first = null;
   document.querySelectorAll("#source span[data-i]").forEach(s => { if (s.dataset.i.split(",").includes(String(id))){ s.classList.toggle("lit", on); if (!first) first = s; } });
-  if (on && scroll && first) first.scrollIntoView({block: "center", behavior: "smooth"});
+  if (on && first){ const box = $("source"); const top = first.offsetTop - box.offsetTop; if (top < box.scrollTop || top > box.scrollTop + box.clientHeight - 30) box.scrollTo({top: Math.max(0, top - box.clientHeight / 3), behavior: scroll ? "smooth" : "auto"}); }
 }
 function renderJson(){ $("json").textContent = JSON.stringify(last, null, 1); }
 function showOut(which){ $("labels").hidden = which !== "labels"; $("json").hidden = which !== "json"; $("out-labels").setAttribute("aria-pressed", which === "labels"); $("out-json").setAttribute("aria-pressed", which === "json"); }
-function setMode(m){ $("report").hidden = m !== "edit"; $("sourcewrap").hidden = m !== "view"; $("mode-edit").setAttribute("aria-pressed", m === "edit"); $("mode-view").setAttribute("aria-pressed", m === "view"); if (m === "edit") $("report").focus(); }
+
 
 /* ---------------- dictionary editor ---------------- */
 const FIELDS = [
@@ -642,11 +651,12 @@ function showView(v){
 }
 $("nav-explorer").onclick = () => showView("explorer"); $("nav-dict").onclick = () => showView("dict");
 $("f-explorer").onclick = e => { e.preventDefault(); showView("explorer"); }; $("f-dict").onclick = e => { e.preventDefault(); showView("dict"); };
-$("mode-edit").onclick = () => setMode("edit"); $("mode-view").onclick = () => setMode("view");
+
 $("out-labels").onclick = () => showOut("labels"); $("out-json").onclick = () => showOut("json");
-$("clear").onclick = () => { $("report").value = ""; setMode("edit"); document.querySelectorAll(".sample").forEach(x => x.setAttribute("aria-pressed", "false")); };
+$("clear").onclick = () => { $("report").value = ""; $("report").focus(); document.querySelectorAll(".sample").forEach(x => x.setAttribute("aria-pressed", "false")); };
 $("run").onclick = run;
 $("scope").onchange = () => last && run();
+$("report").addEventListener("input", () => { if (last) { $("sourcewrap").classList.add("stale"); $("stalenote").hidden = false; } });
 $("report").addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run(); });
 $("dl").onclick = () => last && download(JSON.stringify(last, null, 1), "rba_result.json");
 boot();
