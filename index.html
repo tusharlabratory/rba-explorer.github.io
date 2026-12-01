@@ -358,24 +358,24 @@ Possible <span class="hl-deny">small</span> hiatal hernia, not excluded.
   <section class="card" id="how" aria-label="How it works" style="margin-top:18px">
     <div class="card-title"><h2>How it works</h2></div>
     <div class="how">
-      <div><b>1. Sections</b><p>The report is split into FINDINGS and IMPRESSION (headers in any capitalisation). If one is missing, the text that is there is still read: an impression alone is read as the impression, findings alone or text with no headers as the findings. Text before the first header is not read.</p></div>
-      <div><b>2. Disease words</b><p>Each sentence is checked for disease words. A common word such as <code>nodule</code> counts for an organ only when an organ word such as <code>lung</code> is in the same sentence; organ-specific words such as <code>pneumothorax</code> need no organ word. A deny word such as <code>no</code> in the sentence cancels it.</p></div>
-      <div><b>3. Labels</b><p><b style="display:inline;color:var(--abn)">Abnormal</b> when a disease word counts. Otherwise <b style="display:inline;color:var(--nor)">normal</b> when a short sentence names the organ with a normal word such as <code>unremarkable</code>. Otherwise <b style="display:inline;color:var(--unk)">unknown</b>: the report says nothing the rules recognise about that organ.</p></div>
+      <div><b>1. Sections</b><p>FINDINGS and IMPRESSION are read, in any capitalisation. If a header is missing, the text that is there is read instead.</p></div>
+      <div><b>2. Disease words</b><p><code>nodule</code> counts only with an organ word such as <code>lung</code> in the same sentence; <code>pneumothorax</code> counts alone. A deny word such as <code>no</code> cancels the sentence.</p></div>
+      <div><b>3. Labels</b><p><b style="display:inline;color:var(--abn)">Abnormal</b> if a disease word counts, <b style="display:inline;color:var(--nor)">normal</b> if a short sentence calls the organ normal, otherwise <b style="display:inline;color:var(--unk)">unknown</b>.</p></div>
     </div>
-    <p class="hint" style="margin:14px 0 0">Version 2.0. The rules are the original lung, liver and kidney rule-based algorithm (RBA) scripts, developed at the Center for Virtual Imaging Trials, Carl E. Ravin Advanced Imaging Laboratories, Department of Radiology, Duke University School of Medicine, by D’Anniballe, Tushar, Faryna et al. (<a href="https://doi.org/10.1186/s12911-022-01843-4">BMC Med Inform Decis Mak 2022</a>), run unchanged inside your browser with Python (Pyodide), and read without regard to capital letters. The original kidney script finds kidney-specific words such as hydronephrosis but does not count them as abnormal; this page keeps that behaviour and says so when it happens. Labels come from keyword rules, not from a person or a trained model, and can be wrong.</p>
+    <p class="hint" style="margin:14px 0 0">The original Duke RBA scripts (<a href="https://doi.org/10.1186/s12911-022-01843-4">D’Anniballe et al. 2022</a>), run unchanged in your browser, ignoring capital letters. As in the original, the kidney script finds words such as hydronephrosis without counting them. Keyword rules can be wrong.</p>
   </section>
 </main>
 
 <footer class="site-footer">
   <div class="wrap cols">
     <div><b style="font-family:var(--font-head);font-size:1.05rem">RBA Explorer v2.0</b>
-      <p style="margin:6px 0 0">Rule-based lung, liver and kidney labels for radiology reports, grounded in the report text. Research demonstration, not for clinical use; non-commercial use only. Everything runs in your browser; report text is not uploaded or stored.</p>
-      <p style="margin:8px 0 0" id="cite">If you use the RBA, please cite: D’Anniballe VM, Tushar FI, Faryna K, et al. Multi-label annotation of text reports from computed tomography of the chest, abdomen, and pelvis using deep learning. <i>BMC Med Inform Decis Mak</i> 2022;22:102. <a href="https://doi.org/10.1186/s12911-022-01843-4">doi:10.1186/s12911-022-01843-4</a></p></div>
+      <p style="margin:6px 0 0">Rule-based lung, liver and kidney labels for radiology reports. Research use only, not for clinical or commercial use. Runs in your browser; nothing is uploaded.</p>
+      <p style="margin:8px 0 0" id="cite">Please cite: D’Anniballe VM, Tushar FI, Faryna K, et al. <i>BMC Med Inform Decis Mak</i> 2022;22:102. <a href="https://doi.org/10.1186/s12911-022-01843-4">doi:10.1186/s12911-022-01843-4</a></p></div>
     <div><b>Tool</b><br><a href="#" id="f-explorer">Explorer</a><br><a href="#" id="f-dict">Dictionary</a><br><a href="#how">How it works</a><br><a href="https://github.com/tusharlabratory/rba-body-ct-v2">Source code (Python package)</a><br><a href="https://gitlab.oit.duke.edu/railabs/LoGroup/multi-label-annotation-text-reports-body-CT">Version 1</a></div>
     <div><b>Lab</b><br><a href="https://tusharlabratory.github.io/">Tushar Lab</a><br><a href="https://radiology.arizona.edu/">Department of Radiology and Imaging Sciences</a><br>University of Arizona</div>
   </div>
   <div class="wrap ack"><b>Acknowledgements.</b> The work was supported in part by seed funding from Duke Cancer Institute as part of NIH/NCI P30–CA014236, Center for Virtual Imaging Trials NIH/NIBIB P41-EB028744, MAIA Erasmus + University of Girona, and a GPU equipment grant from Nvidia Corp. This work was supported by startup funding from the Department of Radiology and Imaging Sciences, University of Arizona.</div>
-  <div class="wrap copy"><span>© 2026 Tushar's lab, UofA &amp; Joseph Lo's Lab Duke · Rule scripts © 2020-2021 Duke University, non-commercial use only</span><span id="ver">Tushar Lab · Department of Radiology and Imaging Sciences</span></div>
+  <div class="wrap copy"><span>© 2026 Tushar Lab, UofA · Lo Lab, Duke · Rules © Duke University, non-commercial</span><span id="ver">Tushar Lab · Department of Radiology and Imaging Sciences</span></div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
